@@ -1,0 +1,9 @@
+{
+  "name": "Jadhav Merchant Billing",
+  "short_name": "JM Billing",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f3f6f9",
+  "theme_color": "#07365c",
+  "icons": []
+}

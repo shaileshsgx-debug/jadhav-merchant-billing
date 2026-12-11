@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="mr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07365c"><link rel="manifest" href="manifest.webmanifest">
+<title>Jadhav Merchant Billing</title>
+<style>
+:root{--navy:#07365c;--navy2:#0b4774;--gray:#657786;--line:#c8d1d9;--bg:#f3f6f9}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,"Noto Sans Devanagari",sans-serif;background:var(--bg);color:#17212b}
+header{background:var(--navy);color:#fff;padding:16px max(16px,calc((100% - 1100px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{font-size:20px;margin:0;letter-spacing:1px}header small{opacity:.8}
+main{max-width:1100px;margin:18px auto;padding:0 14px}.panel{background:#fff;border:1px solid #e0e6eb;border-radius:14px;padding:16px;margin-bottom:15px;box-shadow:0 3px 12px #18344a0b}
+h2{font-size:18px;color:var(--navy);margin:0 0 13px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{display:flex;flex-direction:column;gap:5px}label{font-size:13px;color:#526170;font-weight:700}
+input,select,button{font:inherit}input,select{width:100%;padding:11px;border:1px solid #cbd5df;border-radius:8px;background:#fff;min-width:0}
+button{border:0;border-radius:8px;padding:11px 14px;background:var(--navy);color:white;font-weight:700;cursor:pointer}button.secondary{background:#e9f0f5;color:var(--navy)}button.danger{background:#a52d2d}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.rowline{display:grid;grid-template-columns:minmax(0,2fr)  .7fr .8fr auto;gap:8px;align-items:end;margin:10px 0}.muted{color:var(--gray);font-size:13px}.status{padding:8px 11px;border-radius:8px;background:#e9f4ed;color:#176238;font-size:13px}.status.off{background:#fff1df;color:#87510a}
+table{width:100%;border-collapse:collapse;font-size:14px}th{background:var(--navy);color:#fff}th,td{border:1px solid #26394a;padding:7px 8px;text-align:center}td.name{text-align:left}.total{font-size:23px;font-weight:800;color:var(--navy);text-align:right;margin-top:12px}
+#invoice{background:white;color:#101820;width:794px;max-width:100%;padding:24px;margin:0 auto;font-family:Arial,"Noto Sans Devanagari",sans-serif}
+.brand{display:grid;grid-template-columns:150px 1fr;align-items:center;gap:18px;border-bottom:3px solid var(--navy);padding-bottom:16px}
+.logo{font-size:52px;font-weight:900;letter-spacing:-7px;color:var(--navy);border-right:3px solid var(--navy);padding-right:15px}
+.brand h1{font-size:34px;letter-spacing:3px;color:var(--navy);margin:0}.brand h3{margin:0;color:#697887;letter-spacing:7px;font-size:20px}.brand p{margin:5px 0 0;font-weight:700}
+.billtitle{margin:14px 0;display:flex;align-items:center;gap:10px;color:var(--navy);font-size:25px;font-weight:800}.billtitle span{background:var(--navy);color:white;padding:5px 60px;clip-path:polygon(10% 0,90% 0,100% 50%,90% 100%,10% 100%,0 50%)}
+.meta{display:flex;justify-content:space-between;gap:10px;font-size:19px;font-weight:700;margin:10px 0 14px}.invoice-total{background:var(--navy);color:white;padding:13px 18px;margin-top:14px;display:flex;justify-content:space-between;font-size:25px;font-weight:800;border-radius:8px}
+.thanks{text-align:center;color:var(--navy);font-size:18px;font-weight:700;margin:17px 0 4px}
+.invoice-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:14px}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.rowline{grid-template-columns:1fr 1fr}.rowline .itempick{grid-column:1/-1}.brand{grid-template-columns:85px 1fr;gap:10px}.logo{font-size:34px;letter-spacing:-5px}.brand h1{font-size:20px;letter-spacing:1px}.brand h3{font-size:13px;letter-spacing:4px}.meta{font-size:14px}.billtitle{font-size:19px}.billtitle span{padding:5px 35px}#invoice{padding:12px}.invoice-total{font-size:18px}}
+@media print{body{background:white}header,main>.panel,.invoice-actions{display:none!important}#invoice{width:100%;max-width:none;box-shadow:none}}
+</style></head>
+<body>
+<header><div><h1>JADHAV MERCHANT</h1><small>SMART BILLING SYSTEM · WALUJ</small></div><div id="syncState" class="status off">Firebase setup required</div></header>
+<main>
+<section class="panel" id="loginPanel">
+<h2>Shop Login</h2><p class="muted">तीनही मोबाइलवर एकच दुकानाचे Login वापरा. Firebase setup केल्यानंतरच login सुरू होईल.</p>
+<div class="grid"><div class="field"><label>Email</label><input id="email" type="email" placeholder="shop email"></div><div class="field"><label>Password</label><input id="password" type="password" placeholder="password"></div></div>
+<div class="actions"><button id="loginBtn">Login</button><button class="secondary" id="logoutBtn">Logout</button></div><p id="loginMsg" class="muted"></p>
+</section>
+<section class="panel">
+<h2>1. Item Master – वस्तू आणि दर</h2>
+<div class="grid"><div class="field"><label>Item Name / वस्तूचे नाव</label><input id="itemName" placeholder="उदा. 26 नं. काळा"></div><div class="field"><label>Rate / दर (₹)</label><input id="itemRate" type="number" min="0" step="0.01" placeholder="65"></div></div>
+<div class="actions"><button id="saveItem">Save Item</button><button class="secondary" id="clearItem">Clear</button></div>
+<div style="overflow:auto;margin-top:12px"><table><thead><tr><th>वस्तू</th><th>दर ₹</th><th>Action</th></tr></thead><tbody id="itemsTable"><tr><td colspan="3">Items अद्याप नाहीत.</td></tr></tbody></table></div>
+</section>
+<section class="panel">
+<h2>2. Create Bill – नवीन बिल</h2>
+<div class="grid"><div class="field"><label>ग्राहक नाव</label><input id="customer" placeholder="ग्राहकाचे नाव"></div><div class="field"><label>दिनांक</label><input id="billDate" type="date"></div></div>
+<div id="billLines"></div><div class="actions"><button class="secondary" id="addLine">+ Add Item</button></div>
+<div class="total">एकूण रक्कम: ₹ <span id="grandTotal">0.00</span></div>
+<div class="actions"><button id="generate">Generate Bill</button><button class="secondary" id="resetBill">Clear Bill</button></div>
+<p class="muted">टीप: प्रत्येक ओळीत Item निवडा, Quantity टाका. Rate आपोआप येईल; गरजेनुसार बदलू शकता.</p>
+</section>
+<section class="panel">
+<h2>3. Bill Preview – तुमचा बिल Template</h2>
+<div id="invoice">
+<div class="brand"><div class="logo">JM</div><div><h1>JADHAV</h1><h3>MERCHANT</h3><p>Owner : Sandeep Jadhav<br>Waluj, Chhatrapati SambhajiNagar</p></div></div>
+<div class="billtitle"><span>बिल</span></div>
+<div class="meta"><div>ग्राहक नाव : <span id="outCustomer">—</span></div><div>दिनांक : <span id="outDate">—</span></div></div>
+<table><thead><tr><th>क्र.</th><th>वस्तूचे नाव</th><th>नग × दर</th><th>रक्कम (₹)</th></tr></thead><tbody id="outRows"><tr><td colspan="4">Bill generate केल्यावर items दिसतील.</td></tr></tbody></table>
+<div class="invoice-total"><span>एकूण रक्कम / Grand Total :</span><span>₹ <span id="outTotal">0.00</span></span></div>
+<div class="thanks">धन्यवाद! पुन्हा सेवा करण्याची संधी द्या.</div>
+</div>
+<div class="invoice-actions"><button id="pngBtn">Download PNG</button><button id="pdfBtn">Download PDF</button></div>
+</section>
+<section class="panel"><h2>4. Bill History – जुनी बिले</h2><div id="history" class="muted">Login केल्यानंतर shared bill history दिसेल.</div></section>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+// IMPORTANT: Replace the values below with your own Firebase Web App config.
+const firebaseConfig = {
+  apiKey: "AIzaSyCTN0e2BP0X9uF2yi5pwAJfjjffT23uC-k",
+  authDomain: "jadhav-merchant.firebaseapp.com",
+  projectId: "jadhav-merchant",
+  storageBucket: "jadhav-merchant.firebasestorage.app",
+  messagingSenderId: "378425477362",
+  appId: "1:378425477362:web:ac821fab59849b592da86b"
+};
+let db=null, auth=null, user=null, items=[], currentEditId=null, generatedBill=null;
+const $=id=>document.getElementById(id);
+const money=n=>Number(n||0).toLocaleString("en-IN",{minimumFractionDigits:0,maximumFractionDigits:2});
+const today=new Date(); $("billDate").value=new Date(today.getTime()-today.getTimezoneOffset()*60000).toISOString().slice(0,10);
+function setStatus(t,off=true){$("syncState").textContent=t;$("syncState").className="status"+(off?" off":"")}
+function configured(){return firebaseConfig.apiKey!=="PASTE_API_KEY"&&firebaseConfig.projectId!=="PASTE_PROJECT_ID"}
+if(configured()){
+ firebase.initializeApp(firebaseConfig);auth=firebase.auth();db=firebase.firestore();
+ db.enablePersistence({synchronizeTabs:true}).catch(e=>console.warn("Offline persistence:",e.code));
+ auth.onAuthStateChanged(u=>{user=u;if(u){$("loginMsg").textContent="Logged in.";setStatus("Connected / Sync enabled",false);watchItems();watchBills()}else{setStatus("Not logged in");$("history").textContent="Login करा.";items=[];renderItems()}});
+}else{setStatus("Firebase setup required")}
+$("loginBtn").onclick=async()=>{if(!auth){$("loginMsg").textContent="आधी README मधील Firebase setup पूर्ण करून config भरा.";return}try{await auth.signInWithEmailAndPassword($("email").value,$("password").value)}catch(e){$("loginMsg").textContent=e.message}};
+$("logoutBtn").onclick=()=>auth&&auth.signOut();
+function itemRef(){return db.collection("shops").doc("jadhav-merchant").collection("items")}
+function billRef(){return db.collection("shops").doc("jadhav-merchant").collection("bills")}
+function watchItems(){itemRef().orderBy("name").onSnapshot(s=>{items=s.docs.map(d=>({id:d.id,...d.data()}));renderItems();document.querySelectorAll(".item-select").forEach(fillSelect) },e=>console.error(e))}
+function watchBills(){billRef().orderBy("createdAt","desc").limit(100).onSnapshot(s=>{let a=s.docs.map(d=>({id:d.id,...d.data()}));$("history").innerHTML=a.length?a.map(b=>`<div style="padding:9px;border-bottom:1px solid #ddd"><b>${esc(b.customer||"")}</b> · ${esc(b.date||"")} · ₹${money(b.total)} <button class="secondary" onclick="loadBill('${b.id}')">View</button></div>`).join(""):"No bills yet";},e=>console.error(e))}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function renderItems(){$("itemsTable").innerHTML=items.length?items.map(i=>`<tr><td class="name">${esc(i.name)}</td><td>₹${money(i.rate)}</td><td><button class="secondary" onclick="editItem('${i.id}')">Edit</button> <button class="danger" onclick="deleteItem('${i.id}')">Delete</button></td></tr>`).join(""):'<tr><td colspan="3">Items अद्याप नाहीत.</td></tr>';document.querySelectorAll(".item-select").forEach(fillSelect)}
+window.editItem=id=>{let i=items.find(x=>x.id===id);if(!i)return;currentEditId=id;$("itemName").value=i.name;$("itemRate").value=i.rate;$("saveItem").textContent="Update Item";window.scrollTo({top:0,behavior:"smooth"})};
+window.deleteItem=async id=>{if(confirm("हा item delete करायचा?")&&user)await itemRef().doc(id).delete()};
+$("clearItem").onclick=()=>{currentEditId=null;$("itemName").value="";$("itemRate").value="";$("saveItem").textContent="Save Item"};
+$("saveItem").onclick=async()=>{if(!user){alert("पहिले Login करा.");return}let name=$("itemName").value.trim(),rate=Number($("itemRate").value);if(!name||!Number.isFinite(rate)||rate<0){alert("Item name आणि योग्य rate भरा.");return}let data={name,rate,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};if(currentEditId)await itemRef().doc(currentEditId).set(data,{merge:true});else await itemRef().add({...data,createdAt:firebase.firestore.FieldValue.serverTimestamp()});$("clearItem").click()};
+function fillSelect(sel){let val=sel.value;sel.innerHTML='<option value="">वस्तू निवडा</option>'+items.map(i=>`<option value="${i.id}">${esc(i.name)}</option>`).join("");if(items.some(i=>i.id===val))sel.value=val}
+function addLine(){let d=document.createElement("div");d.className="rowline";d.innerHTML='<div class="field itempick"><label>वस्तू</label><select class="item-select"><option value="">वस्तू निवडा</option></select></div><div class="field"><label>नग</label><input class="qty" type="number" min="0" step="any" value="1"></div><div class="field"><label>दर ₹</label><input class="rate" type="number" min="0" step="any" value="0"></div><button class="danger remove">×</button>';fillSelect(d.querySelector("select"));d.querySelector("select").onchange=()=>{let i=items.find(x=>x.id===d.querySelector("select").value);if(i)d.querySelector(".rate").value=i.rate;calc()};d.querySelectorAll("input").forEach(x=>x.oninput=calc);d.querySelector(".remove").onclick=()=>{d.remove();calc()};$("billLines").appendChild(d);calc()}
+$("addLine").onclick=addLine;addLine();
+function getLines(){return [...$("billLines").children].map(d=>{let sel=d.querySelector("select"),i=items.find(x=>x.id===sel.value),qty=Number(d.querySelector(".qty").value),rate=Number(d.querySelector(".rate").value);return {name:i?.name||"",itemId:sel.value,qty,rate,amount:qty*rate}}).filter(x=>x.name&&x.qty>0)}
+function calc(){let t=getLines().reduce((s,x)=>s+x.amount,0);$("grandTotal").textContent=money(t);return t}
+$("resetBill").onclick=()=>{$("customer").value="";$("billLines").innerHTML="";addLine();generatedBill=null};
+$("generate").onclick=async()=>{let lines=getLines(),customer=$("customer").value.trim(),date=$("billDate").value;if(!customer||!date||!lines.length){alert("ग्राहक नाव, दिनांक आणि किमान एक वस्तू भरा.");return}let total=lines.reduce((s,x)=>s+x.amount,0);generatedBill={customer,date,lines,total};renderInvoice(generatedBill);if(user){try{await billRef().add({...generatedBill,createdAt:firebase.firestore.FieldValue.serverTimestamp()})}catch(e){alert("Bill local pending sync मध्ये आहे किंवा save error: "+e.message)}}else alert("Preview तयार आहे. Shared history साठी Login आवश्यक आहे.")};
+function renderInvoice(b){$("outCustomer").textContent=b.customer;$("outDate").textContent=new Date(b.date+"T00:00:00").toLocaleDateString("en-GB");$("outRows").innerHTML=b.lines.map((x,i)=>`<tr><td>${i+1}</td><td class="name">${esc(x.name)}</td><td>${money(x.qty)} × ${money(x.rate)}</td><td>₹ ${money(x.amount)}</td></tr>`).join("");$("outTotal").textContent=money(b.total)}
+async function capture(){if(!generatedBill){alert("आधी Generate Bill करा.");return null}return await html2canvas($("invoice"),{scale:2,backgroundColor:"#ffffff",useCORS:true})}
+$("pngBtn").onclick=async()=>{let c=await capture();if(!c)return;let a=document.createElement("a");a.download=`JM-Bill-${generatedBill.customer}.png`;a.href=c.toDataURL("image/png");a.click()};
+$("pdfBtn").onclick=async()=>{let c=await capture();if(!c)return;let {jsPDF}=window.jspdf;let pdf=new jsPDF({orientation:"portrait",unit:"mm",format:"a4"});let w=210,h=c.height*w/c.width;if(h>297){let ratio=297/h;w*=ratio;h=297}pdf.addImage(c.toDataURL("image/png"),"PNG",(210-w)/2,5,w,h);pdf.save(`JM-Bill-${generatedBill.customer}.pdf`)};
+window.loadBill=async id=>{let d=await billRef().doc(id).get();if(!d.exists)return;generatedBill=d.data();renderInvoice(generatedBill);window.scrollTo({top:$("invoice").offsetTop-20,behavior:"smooth"})};
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(console.warn));
+</script></body></html>
