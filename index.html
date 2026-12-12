@@ -42,6 +42,47 @@ table{width:100%;border-collapse:collapse;font-size:14px}th{background:var(--gre
 @keyframes jmSpark{0%{transform:scale(.4) rotate(0)}60%{transform:scale(1.35) rotate(35deg)}100%{transform:scale(1) rotate(70deg)}}
 .login-brand{width:140px;max-height:75px;object-fit:contain;display:block;margin:0 auto 12px}
 @media(max-width:680px){.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.brand-logo{width:70px;height:42px}.invlogo img{width:90px;height:68px}.invhead{grid-template-columns:100px 1fr}.about-brand img{max-width:100%;width:160px}}
+
+/* Centered, larger header logo */
+.topbar{
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+  gap:8px;
+  padding:16px 14px 14px;
+}
+.topbar .brandmini{
+  width:100%;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  gap:7px;
+  text-align:center;
+}
+.topbar .brand-logo{
+  width:170px;
+  height:105px;
+  max-width:70vw;
+  object-fit:contain;
+  background:#fff;
+  border:2px solid var(--gold);
+  border-radius:12px;
+  padding:5px;
+}
+.topbar h1{font-size:22px;letter-spacing:1.8px}
+.topbar small{display:block;font-size:11px}
+.topbar #syncState{align-self:flex-end}
+@media(max-width:680px){
+  .topbar{padding:13px 10px 12px;gap:7px}
+  .topbar .brand-logo{width:145px;height:90px}
+  .topbar h1{font-size:19px}
+  .topbar #syncState{align-self:center}
+}
+
 </style></head>
 <body>
 <header class="topbar"><div class="brandmini"><img class="brand-logo" src="jadhav-logo.png" alt="Jadhav Merchant logo"><div><h1>JADHAV MERCHANT</h1><small>SMART BILLING SYSTEM · WALUJ</small></div></div><div id="syncState" class="status off">Firebase setup required</div></header>
@@ -79,10 +120,39 @@ let db=null,auth=null,user=null,items=[],currentEditId=null,generatedBill=null;c
 function setStatus(t,off=true){$("syncState").textContent=t;$("syncState").className="status"+(off?" off":"")};function configured(){return firebaseConfig.apiKey!=="PASTE_API_KEY"&&firebaseConfig.projectId!=="PASTE_PROJECT_ID"}
 if(configured()){firebase.initializeApp(firebaseConfig);auth=firebase.auth();db=firebase.firestore();db.enablePersistence({synchronizeTabs:true}).catch(e=>console.warn("Offline persistence:",e.code));auth.onAuthStateChanged(u=>{user=u;if(u){$("loginMsg").textContent="Logged in.";setStatus("Connected / Sync enabled",false);watchItems();watchBills();watchCustomers();watchLedger();watchPayments()}else{setStatus("Not logged in");$("history").textContent="Login करा.";items=[];renderItems()}})}else{setStatus("Firebase setup required")}
 $("loginBtn").onclick=async()=>{if(!auth){$("loginMsg").textContent="Firebase setup आवश्यक आहे.";return}try{await auth.signInWithEmailAndPassword($("email").value,$("password").value)}catch(e){$("loginMsg").textContent=e.message}};$("logoutBtn").onclick=()=>auth&&auth.signOut();function itemRef(){return db.collection("shops").doc("jadhav-merchant").collection("items")}function billRef(){return db.collection("shops").doc("jadhav-merchant").collection("bills")}
-function watchItems(){itemRef().orderBy("name").onSnapshot(s=>{items=s.docs.map(d=>({id:d.id,...d.data()}));renderItems();document.querySelectorAll(".item-select").forEach(fillSelect)},e=>console.error(e))}function watchBills(){billRef().orderBy("createdAt","desc").limit(100).onSnapshot(s=>{let a=s.docs.map(d=>({id:d.id,...d.data()}));$("history").innerHTML=a.length?a.map(b=>`<div class="historyitem"><span><b>${esc(b.customer||"")}</b><br><small>${esc(b.date||"")} · ₹${money(b.total)}</small></span><button class="secondary" onclick="loadBill('${b.id}')">View</button></div>`).join(""):"No bills yet"},e=>console.error(e))}
+function watchItems(){itemRef().orderBy("name").onSnapshot(s=>{items=s.docs.map(d=>({id:d.id,...d.data()}));renderItems();document.querySelectorAll(".item-select").forEach(fillSelect)},e=>{console.error("Items sync error:",e);$("loginMsg").textContent="Items load error: "+(e.message||e.code||e);})}function watchBills(){billRef().orderBy("createdAt","desc").limit(100).onSnapshot(s=>{let a=s.docs.map(d=>({id:d.id,...d.data()}));$("history").innerHTML=a.length?a.map(b=>`<div class="historyitem"><span><b>${esc(b.customer||"")}</b><br><small>${esc(b.date||"")} · ₹${money(b.total)}</small></span><button class="secondary" onclick="loadBill('${b.id}')">View</button></div>`).join(""):"No bills yet"},e=>console.error(e))}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}function renderItems(){$("itemsTable").innerHTML=items.length?items.map(i=>`<tr><td class="name">${esc(i.name)}</td><td>₹${money(i.rate)}</td><td><button class="secondary" onclick="editItem('${i.id}')">Edit</button> <button class="danger" onclick="deleteItem('${i.id}')">Delete</button></td></tr>`).join(""):'<tr><td colspan="3">Items अद्याप नाहीत.</td></tr>';document.querySelectorAll(".item-select").forEach(fillSelect)}
 window.editItem=id=>{let i=items.find(x=>x.id===id);if(!i)return;currentEditId=id;$("itemName").value=i.name;$("itemRate").value=i.rate;$("saveItem").textContent="Update Item";location.hash="#itemsPanel"};window.deleteItem=async id=>{if(confirm("हा item delete करायचा?")&&user)await itemRef().doc(id).delete()};$("clearItem").onclick=()=>{currentEditId=null;$("itemName").value="";$("itemRate").value="";$("saveItem").textContent="Save Item"};
-$("saveItem").onclick=async()=>{if(!user){alert("पहिले Login करा.");return}let name=$("itemName").value.trim(),rate=Number($("itemRate").value);if(!name||!Number.isFinite(rate)||rate<0){alert("Item name आणि योग्य rate भरा.");return}let data={name,rate,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};if(currentEditId)await itemRef().doc(currentEditId).set(data,{merge:true});else await itemRef().add({...data,createdAt:firebase.firestore.FieldValue.serverTimestamp()});$("clearItem").click()};
+$("saveItem").onclick=async()=>{
+  const btn=$("saveItem");
+  const editing=!!currentEditId;
+  try{
+    if(!auth||!db){alert("Firebase connect झालेले नाही. Page refresh करून पुन्हा Login करा.");return}
+    if(!user){alert("पहिले Login करा.");return}
+    const name=$("itemName").value.trim();
+    const rateText=$("itemRate").value.trim();
+    const rate=Number(rateText);
+    if(!name||rateText===""||!Number.isFinite(rate)||rate<0){
+      alert("Item name आणि योग्य rate भरा.");return
+    }
+    btn.disabled=true;
+    btn.textContent=editing?"Updating...":"Saving...";
+    const data={name,rate,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+    if(currentEditId){
+      await itemRef().doc(currentEditId).set(data,{merge:true});
+    }else{
+      await itemRef().add({...data,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+    }
+    $("clearItem").click();
+    alert(editing?"Item update झाला!":"Item save झाला!");
+  }catch(e){
+    console.error("Save Item error:",e);
+    alert("Item save झाला नाही: "+(e.message||e.code||String(e)));
+  }finally{
+    btn.disabled=false;
+    btn.textContent=currentEditId?"Update Item":"Save Item";
+  }
+};
 function fillSelect(sel){let val=sel.value;sel.innerHTML='<option value="">वस्तू निवडा</option>'+items.map(i=>`<option value="${i.id}">${esc(i.name)}</option>`).join("");if(items.some(i=>i.id===val))sel.value=val}function addLine(){let d=document.createElement("div");d.className="rowline";d.innerHTML='<div class="field itempick"><label>वस्तू</label><select class="item-select"><option value="">वस्तू निवडा</option></select></div><div class="field"><label>नग</label><input class="qty" type="number" min="0" step="any" value="1"></div><div class="field"><label>दर ₹</label><input class="rate" type="number" min="0" step="any" value="0"></div><button class="danger remove">×</button>';fillSelect(d.querySelector("select"));d.querySelector("select").onchange=()=>{let i=items.find(x=>x.id===d.querySelector("select").value);if(i)d.querySelector(".rate").value=i.rate;calc()};d.querySelectorAll("input").forEach(x=>x.oninput=calc);d.querySelector(".remove").onclick=()=>{d.remove();calc()};$("billLines").appendChild(d);calc()}$("addLine").onclick=addLine;addLine();
 function getLines(){return [...$("billLines").children].map(d=>{let sel=d.querySelector("select"),i=items.find(x=>x.id===sel.value),qty=Number(d.querySelector(".qty").value),rate=Number(d.querySelector(".rate").value);return{name:i?.name||"",itemId:sel.value,qty,rate,amount:qty*rate}}).filter(x=>x.name&&x.qty>0)}function calc(){let t=getLines().reduce((s,x)=>s+x.amount,0);$("grandTotal").textContent=money(t);return t}
 $("resetBill").onclick=()=>{$("customer").value="";$("billLines").innerHTML="";addLine();generatedBill=null};$("generate").onclick=async()=>{let lines=getLines(),customer=$("customer").value.trim(),date=$("billDate").value;if(!customer||!date||!lines.length){alert("ग्राहक नाव, दिनांक आणि किमान एक वस्तू भरा.");return}let total=lines.reduce((s,x)=>s+x.amount,0);generatedBill={customer,date,lines,total};renderInvoice(generatedBill);if(user){try{await billRef().add({...generatedBill,createdAt:firebase.firestore.FieldValue.serverTimestamp()})}catch(e){alert("Bill save error: "+e.message)}}else alert("Preview तयार आहे. Shared history साठी Login आवश्यक आहे.")};
