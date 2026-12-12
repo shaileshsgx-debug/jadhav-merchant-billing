@@ -43,3 +43,15 @@ Open the published HTTPS address in Chrome on each phone > menu ⋮ > Add to Hom
 
 ## Next improvements
 Staff-wise names, customer ledger, payment status, search/filter history, backup/export, and optional owner-only rate editing can be added after the first version is tested.
+
+
+## Added modules
+- Separate Dashboard, Login, Items, Create Bill, Invoice Preview, Bills, Customers, Udhar Khata, Payments, Reminders, About Us and Settings tabs.
+- Customer phone book and customer-wise outstanding balances.
+- Unpaid invoices create Udhar Khata entries; manual udhar can be added without a bill.
+- Payments are allocated against oldest outstanding ledger entries first, including partial payments.
+- Call, SMS and WhatsApp reminder links open the device's calling/messaging apps; the user confirms/sends the message.
+- Original Jadhav Merchant logo and supplied invoice template reference are included in the project.
+
+## Important deployment note
+The new collections (`customers`, `ledger`, `payments`) live under `shops/jadhav-merchant`, which is already covered by the supplied authenticated Firestore rules. Deploy the updated folder to your hosting provider. Test with a small sample bill before using for actual accounts.
