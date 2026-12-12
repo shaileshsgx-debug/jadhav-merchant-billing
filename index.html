@@ -254,4 +254,62 @@ body.jm-logged-in #jmHome.jm-current{display:block!important}
  // Start with login visible until Firebase confirms an authenticated owner session.
  if(!window.firebase||!firebase.apps||!firebase.apps.length){body.classList.add('jm-logged-out')}
 })();
+  
+/* Mobile invoice - fit all columns */
+.invtable {
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.invtable table {
+  width: 100% !important;
+  min-width: 0 !important;
+  table-layout: fixed;
+  font-size: 12px;
+}
+
+.invtable th,
+.invtable td {
+  padding: 6px 3px !important;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+.invtable th:nth-child(1),
+.invtable td:nth-child(1) {
+  width: 9%;
+}
+
+.invtable th:nth-child(2),
+.invtable td:nth-child(2) {
+  width: 36%;
+}
+
+.invtable th:nth-child(3),
+.invtable td:nth-child(3) {
+  width: 16%;
+}
+
+.invtable th:nth-child(4),
+.invtable td:nth-child(4) {
+  width: 17%;
+}
+
+.invtable th:nth-child(5),
+.invtable td:nth-child(5) {
+  width: 22%;
+}
+
+@media (max-width: 680px) {
+  .invtable table {
+    font-size: 10px;
+  }
+
+  .invtable th,
+  .invtable td {
+    padding: 5px 2px !important;
+  }
+}
+
 </script></body></html>
